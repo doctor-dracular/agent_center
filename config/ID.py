@@ -14,8 +14,22 @@ def get_worker_id():
     3. 对 IP 地址做 MD5 哈希，并转为整数
     4. 对 32 取模，确保 worker_id 在 0~31 之间
     """
-    hostname = socket.gethostname()  # 获取本机主机名
-    ip = socket.gethostbyname(hostname)  # 获取主机名对应的 IP
+    try:
+        # 方法 1：通过主机名解析 IP（可能失败）
+        hostname = socket.gethostname()
+        ip = socket.gethostbyname(hostname)
+    except socket.gaierror:
+        # 方法 2：获取本机出站 IP（几乎总能成功）
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            # 不真的发送数据
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+        except Exception:
+            # 方法 3：终极兜底
+            ip = "127.0.0.1"
+        finally:
+            s.close()
     hash_val = int(hashlib.md5(ip.encode()).hexdigest(), 16)  # MD5 哈希并转整数
     return hash_val % 32  # Snowflake worker_id 限制在 0~31
 
