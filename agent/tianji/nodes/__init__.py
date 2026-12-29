@@ -1,3 +1,4 @@
+from .BaseNodeAgent import BaseNodeAgent
 from .IntentAgent import IntentAgent
 from .BuyAgent import BuyAgent
 from .ConsultAgent import ConsultAgent

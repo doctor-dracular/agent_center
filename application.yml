@@ -18,7 +18,24 @@ jwt:
   public_key: "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCiCJNC8S4VB3Ic4SfAOtOw2EngIEqz0kuRj3YfLwybISJICvWAcRAXKr+ZJv8ch4KROORbMkEgef316Yf8sMIDbpmE2VFMrd8ovsoL32cr6cKOAs+ic8KeTNnaIhu5Sq8r9DGyLDN0bOSlNATgLDIlVbeS3XjN0km9ZR2kI+c3TQIDAQAB"
   expire_hours: 720 #token有效期，单位小时
 
+redis:
+  host: 192.168.150.101
+  port: 6379
+  password: 123321
+
 ai:
+  openai:
+    model: qwen3.7-max-2026-06-08
+    api-key: ${DASHSCOPE_API_KEY}
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    temperature: 0.8
+    timeout: 30
+  agent:
+    checkpointer:
+      postgres:
+        min: 5 # 最小连接数
+        max: 10 # 最大连接数
+        url: "postgresql://postgres:itheima123@192.168.150.101:5432/postgres?sslmode=disable"
   "1001":
     session:
       title: Hello，我是天机AI助理
