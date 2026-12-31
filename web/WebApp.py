@@ -1,15 +1,21 @@
 from fastapi import FastAPI, Request
 from starlette.responses import PlainTextResponse
-from web.routers import *
+
 from agent import AGENTS
-from config import get_async_pg_pool, close_async_pg_pool, logger, nacos_config, config_manager
 from common import *
+from config import get_async_pg_pool, close_async_pg_pool, logger, nacos_config, config_manager
+from web.RequestFilter import RequestFilter
+from web.routers import *
 
 # ========================= 创建 FastAPI 实例 =========================
 app = FastAPI(
     title="Agent Center Web Server",
     description="黑马程序员智能体中心"
 )
+
+# ========================= 中间件 =========================
+# 添加请求过滤器，对请求来源和 token 的有效性进行校验
+app.add_middleware(RequestFilter)
 
 
 # ========================= 异常处理 =========================
@@ -25,6 +31,7 @@ def system_exception_handler(req: Request, exc: Exception):
 
 # 添加全局异常处理器
 app.add_exception_handler(Exception, system_exception_handler)
+
 
 # ========================= Nacos 注册与注销 =========================
 def register_service():
@@ -64,6 +71,7 @@ def deregister_service():
     logger.info(f"🧹 Deregistered {service_name} from Nacos")
     return result
 
+
 # ========================= 启动事件 =========================
 async def startup():
     """
@@ -80,6 +88,7 @@ async def startup():
 
     # 注册服务
     register_service()
+
 
 # ========================= 关闭事件 =========================
 async def shutdown():
@@ -98,12 +107,12 @@ async def shutdown():
     # 注销服务
     deregister_service()
 
+
 # ========================= 事件注册 =========================
 # 启动事件：初始化数据库、Agents、注册服务
 app.add_event_handler("startup", startup)
 # 关闭事件：关闭资源、注销服务
 app.add_event_handler("shutdown", shutdown)
-
 
 # ========================= 路由注册 =========================
 # 将各个子路由模块挂载到不同前缀下
